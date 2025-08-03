@@ -1,4 +1,7 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Scrapy settings for sniper_elite project
 #
@@ -48,9 +51,11 @@ DOWNLOAD_DELAY = 1
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#DOWNLOADER_MIDDLEWARES = {
-#    "sniper_elite.middlewares.SniperEliteDownloaderMiddleware": 543,
-#}
+DOWNLOADER_MIDDLEWARES = {
+    'scrapy.downloadermiddlewares.useragent.UserAgentMiddleware': None,
+    'scrapy_user_agents.middlewares.RandomUserAgentMiddleware': 400,
+    'rotating_proxies.middlewares.RotatingProxyMiddleware': 610,
+}
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html
@@ -94,7 +99,7 @@ FEED_EXPORT_ENCODING = "utf-8"
 # Set setting to send email
 EMAIL_SETTINGS = {
     'smtp.server': 'smtp.gmail.com',
-    'port': os.getenv('PORT', '587'),
+    'port': os.getenv('PORT', '465'),
     'user': os.getenv('EMAIL_USER'),
     'password': os.getenv('EMAIL_PASSWORD'),
 }

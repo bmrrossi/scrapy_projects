@@ -14,22 +14,34 @@ KEYWORDS = [
     "prepare"
 ]
 
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Referer': 'https://www.google.com/',
+}
+
 class ReleaseSpider(scrapy.Spider):
     name = "releases"
     allowed_domains = ["sniperelite.com"]
 
     async def start(self):        
         for url in URLS:
-            yield scrapy.Request(url=url, callback=self.parse)
+            yield scrapy.Request(url=url, headers=headers, callback=self.parse)
 
     def parse(self, response): 
-        dict_response = {}
+        lst_response = []
         for release in response.css("div.latest-list_meta"):
-            dict_response = {
+            lst_response.append({
                 "title": release.css("h3.latest-list_title::text").get(),
                 "date": release.css("span.latest-list_date::text").get(),
                 "description": release.css("p.latest-list_excerpt::text").get()
-            }
+            })       
         
-        content = [{**dict_response} if KEYWORDS in words else {} for words in dict_response['title']]
-        self.log("TESTANDO BABRBARBAR")
+        content = [
+            send_email(item['title'], item['description']) 
+            for item in lst_response
+            if any(
+                keyword.lower() in item.get('title', '').lower()
+                for keyword in KEYWORDS
+            )
+        ]
